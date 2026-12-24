@@ -1,0 +1,22 @@
+{
+  "username": "Samarth2commit",
+  "name": "Samarth",
+  "tagline": "I build playful things for the web",
+  "utcOffsetMinutes": 330,
+  "auto": {
+    "latestProject": true,
+    "skillsFromRepos": true,
+    "hideRepos": []
+  },
+  "skills": ["React", "Next"],
+  "facts": [
+    ["I made a 3D comedy", "about being late."],
+    ["I built a calm reader", "for dyslexic students."],
+    ["My first dashboard", "used no frameworks."]
+  ],
+  "links": [
+    { "label": "LexiSpark", "url": "https://dyslexia-project-eta.vercel.app" },
+    { "label": "Say hi", "url": "https://github.com/Samarth2commit/Samarth2commit/issues/new?title=Hi+Samarth!" },
+    { "label": "LarpIt", "url": "https://github.com/Samarth2commit/LarpIt" }
+  ]
+}
