@@ -54,7 +54,7 @@
 </p>
 <!-- links:start -->
 <p align="center">
-  <a href="https://github.com/Samarth2commit/AssetsFlow"><b>AssetsFlow</b></a> (<a href="https://assets-flow-sable.vercel.app">live</a>) ·
+  <a href="https://github.com/Samarth2commit/AssetsFlow"><b>Asset Flow</b></a> (<a href="https://assets-flow-sable.vercel.app">live</a>) ·
   <a href="https://github.com/Samarth2commit/LarpIt"><b>LarpIt</b></a> ·
   <a href="https://github.com/Samarth2commit/Dyslexia-Project"><b>LexiSpark</b></a> (<a href="https://dyslexia-project-eta.vercel.app">live</a>) ·
   <a href="https://github.com/Samarth2commit/Verapatch"><b>Verapatch</b></a> (<a href="https://verapatch.vercel.app">live</a>) ·
