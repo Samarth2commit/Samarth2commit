@@ -1,4 +1,14 @@
 {
-  "ornaments": [{ "user": "Samarth2commit", "pick": "gold" }],
-  "lanterns": [{ "user": "Samarth2commit", "pick": "ship" }]
+  "ornaments": [
+    {
+      "user": "Samarth2commit",
+      "pick": "red"
+    }
+  ],
+  "lanterns": [
+    {
+      "user": "Samarth2commit",
+      "pick": "ship"
+    }
+  ]
 }
