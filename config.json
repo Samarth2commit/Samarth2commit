@@ -1,21 +1,41 @@
 {
   "username": "Samarth2commit",
   "name": "Samarth",
-  "tagline": "I build playful things for the web",
+  "tagline": "I build AI products people enjoy",
   "utcOffsetMinutes": 330,
   "facts": [
-    ["I made a 3D comedy", "about being late."],
-    ["I built a calm reader", "for dyslexic students."],
-    ["My first dashboard", "used no frameworks."]
+    [
+      "I made a 3D comedy",
+      "about being late."
+    ],
+    [
+      "I built a calm reader",
+      "for dyslexic students."
+    ],
+    [
+      "My first dashboard",
+      "used no frameworks."
+    ]
   ],
-  "pinSkills": [],
-  "hideSkills": ["React", "Next", "Node.js"],
+  "pinSkills": [
+    "LangGraph"
+  ],
+  "hideSkills": [
+    "React",
+    "Next",
+    "Node.js",
+    "Firebase"
+  ],
   "projectNames": {
     "Dyslexia-Project": "LexiSpark",
-    "Productivity-Dashboard": "Dashboard"
+    "Productivity-Dashboard": "Dashboard",
+    "AssetsFlow": "Asset Flow"
   },
   "hideProjects": [],
   "extraLinks": [
-    { "label": "Say hi", "url": "https://github.com/Samarth2commit/Samarth2commit/issues/new?title=Hi+Samarth!" }
+    {
+      "label": "Say hi",
+      "url": "https://github.com/Samarth2commit/Samarth2commit/issues/new?title=Hi+Samarth!"
+    }
   ]
 }
