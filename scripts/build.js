@@ -36,42 +36,33 @@ async function contributions() {
   return { total, days };
 }
 
-// Your own public repos, newest first. Forks, this profile repo and anything in hideRepos are left out.
-const SHORT = { JavaScript: 'JS', TypeScript: 'TS', Python: 'Py', 'Jupyter Notebook': 'Jupyter', 'C#': 'C#', 'C++': 'C++' };
-const SKIP = ['Shell', 'PowerShell', 'Batchfile', 'Dockerfile', 'Makefile', 'Procfile', 'Mako', 'PLpgSQL'];
+// Reads your own public repos, newest first. Forks, this profile repo and hideProjects are left out.
+const { findTech } = require('./tech');
 async function github(url) {
   const headers = { accept: 'application/vnd.github+json', 'user-agent': 'winter-profile' };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const res = await fetch('https://api.github.com' + url, { headers });
-  if (!res.ok) throw new Error(`GitHub said ${res.status} for ${url}`);
+  if (!res.ok) throw new Error(`GitHub said ${res.status} for ${url}` + (res.status === 403 ? '. That is the hourly limit for local runs. Try later, or let the workflow do it.' : ''));
   return res.json();
 }
+const has = (list, name) => (list || []).some(n => n.toLowerCase() === name.toLowerCase());
+const cut = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
 async function projects() {
-  const auto = cfg.auto || {}, hide = [cfg.username, ...(auto.hideRepos || [])].map(n => n.toLowerCase());
   const all = await github(`/users/${cfg.username}/repos?type=owner&sort=created&direction=desc&per_page=100`);
-  const mine = all.filter(r => !r.fork && !r.private && !r.archived && r.size > 0 && !hide.includes(r.name.toLowerCase()));
-  const newest = auto.latestProject ? mine[0] : undefined;
-  let skills = cfg.skills;
-  if (auto.skillsFromRepos) {
-    const bytes = {};
-    for (const r of mine.slice(0, 30)) for (const [k, v] of Object.entries(await github(`/repos/${r.full_name}/languages`))) bytes[k] = (bytes[k] || 0) + v;
-    const langs = Object.entries(bytes).filter(([k]) => !SKIP.includes(k)).sort((a, b) => b[1] - a[1]).map(([k]) => SHORT[k] || k).filter(n => n.length <= 6);
-    skills = [...new Set([...cfg.skills, ...langs])];
-  }
-  const cut = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
-  let { facts, links } = cfg;
-  if (newest) {
-    facts = [['My latest project:', cut(newest.name, 24)], ...facts];
-    links = [{ label: cut(newest.name, 12), url: newest.html_url }, ...links.filter(l => l.url.toLowerCase() !== newest.html_url.toLowerCase())];
-  }
-  return { skills: skills.slice(0, 6), facts: facts.slice(0, 3), links: links.slice(0, 3) };
+  const mine = all.filter(r => !r.fork && !r.private && !r.archived && r.size > 0 && r.name.toLowerCase() !== cfg.username.toLowerCase() && !has(cfg.hideProjects, r.name));
+  const list = mine.map(r => ({ label: (cfg.projectNames || {})[r.name] || r.name, url: r.html_url, live: /^https:\/\//.test(r.homepage || '') ? r.homepage : null }));
+  const found = await findTech(mine.slice(0, 30), github);
+  const skills = [...new Set([...(cfg.pinSkills || []), ...found])].filter(n => !has(cfg.hideSkills, n)).slice(0, 12);
+  const facts = list.length ? [['My latest project:', cut(list[0].label, 24)], ...cfg.facts] : cfg.facts;
+  const links = [...list, ...(cfg.extraLinks || [])];
+  return { skills, facts: facts.slice(0, 3), links, letters: [...list.slice(0, 8 - (cfg.extraLinks || []).length), ...(cfg.extraLinks || [])].slice(0, 8).map(l => ({ label: cut(l.label, 12) })) };
 }
 
-// Keeps the clickable links under the mailbox in step with the letters in the picture.
+// Keeps the clickable list under the mailbox in step with the letters in the picture.
 function writeLinks(links) {
   const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const file = path.join(root, 'README.md'), md = fs.readFileSync(file, 'utf8');
-  const body = links.filter(l => /^(https:\/\/|mailto:)/.test(l.url)).map(l => `  <a href="${esc(l.url)}"><b>${esc(l.label)}</b></a>`).join(' ·\n');
+  const body = links.filter(l => /^(https:\/\/|mailto:)/.test(l.url)).map(l => `  <a href="${esc(l.url)}"><b>${esc(l.label)}</b></a>${l.live ? ` (<a href="${esc(l.live)}">live</a>)` : ''}`).join(' ·\n');
   const next = md.replace(/(<!-- links:start -->)[\s\S]*?(<!-- links:end -->)/, (_, a, b) => `${a}\n<p align="center">\n${body}\n</p>\n${b}`);
   if (next !== md) fs.writeFileSync(file, next);
 }
@@ -109,5 +100,5 @@ function clock(now) {
     'reindeer-run': 'reindeer-run', 'aurora-graph': 'aurora-graph', 'guest-tree': 'guest-tree', 'wish-lanterns': 'wish-lanterns', 'santa-mail': 'santa-mail' };
   for (const [file, name] of Object.entries(pictures)) fs.writeFileSync(path.join(out, file + '.svg'), draw[name](d));
   if (!process.env.OUT) writeLinks(d.links);
-  console.log(`Drew ${Object.keys(pictures).length} pictures: ${d.total} contributions, ${d.countdown === null ? `day ${d.yearDay}` : d.countdown + ' hours to go'}, letters: ${d.links.map(l => l.label).join(', ')}, skills: ${d.skills.join(', ')}`);
+  console.log(`Drew ${Object.keys(pictures).length} pictures: ${d.total} contributions, ${d.countdown === null ? `day ${d.yearDay}` : d.countdown + ' hours to go'} | letters: ${d.letters.map(l => l.label).join(', ')} | skills: ${d.skills.join(', ')}`);
 })().catch(e => { console.error(e); process.exit(1); });
